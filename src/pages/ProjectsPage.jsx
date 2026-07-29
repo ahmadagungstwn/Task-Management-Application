@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 function getProjectAccent(status) {
   if (status === 'On track') return 'green'
   if (status === 'Watch') return 'amber'
@@ -8,16 +10,30 @@ function getProjectAccent(status) {
 }
 
 export function ProjectsPage({ metrics, projects, milestones, resourceMix, status }) {
+  const [searchQuery, setSearchQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState('All')
+
+  const filteredProjects = projects.filter((p) => {
+    const matchesSearch =
+      p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      p.owner.toLowerCase().includes(searchQuery.toLowerCase())
+    const matchesStatus = statusFilter === 'All' || p.status === statusFilter
+    return matchesSearch && matchesStatus
+  })
+
   return (
     <div className="page-stack">
       <section className="hero-grid section-reveal">
         <article className="hero-panel hero-panel--wide">
           <span className="pill pill-cyan">Project Control</span>
           <h3>Keep active initiatives aligned, staffed, and on schedule.</h3>
+          <p>
+            Monitor cross-functional roadmaps, milestones, and deliverable commitments across engineering, product, and design.
+          </p>
           <div className="hero-footer">
             <div>
-              <span>Throughput</span>
-              <strong>6 launches this quarter</strong>
+              <span>Quarterly Throughput</span>
+              <strong>6 launches scheduled this quarter</strong>
             </div>
             <div className="hero-kicker">78%</div>
           </div>
@@ -55,12 +71,46 @@ export function ProjectsPage({ metrics, projects, milestones, resourceMix, statu
       <section className="content-grid section-reveal delay-2">
         <div className="content-main">
           <article className="panel panel-fill">
-            <div className="panel-header">
+            <div className="panel-header" style={{ flexWrap: 'wrap', gap: '12px' }}>
               <div>
                 <span>Project List</span>
-                <h4>Priority portfolio</h4>
+                <h4>Priority Portfolio</h4>
               </div>
-              <span className="pill pill-dark">Sorted by deadline</span>
+              <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                <input
+                  type="text"
+                  placeholder="Filter projects..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-subtle)',
+                    background: 'var(--bg-surface-elevated)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.8rem',
+                  }}
+                />
+                <select
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                  style={{
+                    padding: '6px 12px',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border-subtle)',
+                    background: 'var(--bg-surface-elevated)',
+                    color: 'var(--text-primary)',
+                    fontSize: '0.8rem',
+                  }}
+                >
+                  <option value="All">All Statuses</option>
+                  <option value="On track">On track</option>
+                  <option value="Watch">Watch</option>
+                  <option value="At risk">At risk</option>
+                  <option value="Final QA">Final QA</option>
+                  <option value="Planning">Planning</option>
+                </select>
+              </div>
             </div>
 
             <div className="table-head table-head--projects">
@@ -73,20 +123,32 @@ export function ProjectsPage({ metrics, projects, milestones, resourceMix, statu
             </div>
 
             <div className="table-body">
-              {projects.map((project) => (
-                <div key={project.name} className="table-row table-row--projects">
-                  <span>{project.name}</span>
-                  <span>{project.owner}</span>
-                  <span className={`table-badge table-badge--progress accent-${getProjectAccent(project.status)}`}>
-                    {project.progress}
-                  </span>
-                  <span className={`table-badge accent-${getProjectAccent(project.status)}`}>
-                    {project.status}
-                  </span>
-                  <span>{project.tasks}</span>
-                  <span>{project.deadline}</span>
+              {filteredProjects.length > 0 ? (
+                filteredProjects.map((project) => (
+                  <div key={project.name} className="table-row table-row--projects">
+                    <strong>{project.name}</strong>
+                    <span>{project.owner}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div className="progress-track progress-track--thin" style={{ flex: 1 }}>
+                        <div
+                          className={`progress-fill accent-${getProjectAccent(project.status)}`}
+                          style={{ width: project.progress }}
+                        />
+                      </div>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{project.progress}</span>
+                    </div>
+                    <span className={`table-badge pill-${getProjectAccent(project.status)}`}>
+                      {project.status}
+                    </span>
+                    <span>{project.tasks} tasks</span>
+                    <span style={{ color: 'var(--text-tertiary)' }}>{project.deadline}</span>
+                  </div>
+                ))
+              ) : (
+                <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
+                  No projects found for current criteria.
                 </div>
-              ))}
+              )}
             </div>
           </article>
         </div>
@@ -109,7 +171,7 @@ export function ProjectsPage({ metrics, projects, milestones, resourceMix, statu
                     <strong>{item.title}</strong>
                     <span className="milestone-meta">Upcoming milestone</span>
                   </div>
-                  <span className={`milestone-date accent-${item.accent}`}>{item.when}</span>
+                  <span className={`milestone-date status-text accent-${item.accent}`}>{item.when}</span>
                 </div>
               ))}
             </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AppShell } from './components/AppShell'
 import {
@@ -27,16 +27,7 @@ import { ProjectsPage } from './pages/ProjectsPage'
 import { TasksPage } from './pages/TasksPage'
 import { UsersPage } from './pages/UsersPage'
 
-function AppLayout({
-  pageKey,
-  children,
-  topbarLabel,
-  title,
-  actionLabel,
-  badge,
-  isLightMode,
-  onToggleTheme,
-}) {
+function AppLayout({ pageKey, children, topbarLabel, title, actionLabel, badge }) {
   return (
     <AppShell
       badge={badge}
@@ -45,8 +36,6 @@ function AppLayout({
       topbarLabel={topbarLabel}
       title={title}
       actionLabel={actionLabel}
-      isLightMode={isLightMode}
-      onToggleTheme={onToggleTheme}
     >
       {children}
     </AppShell>
@@ -54,33 +43,15 @@ function AppLayout({
 }
 
 export default function App() {
-  const [isLightMode, setIsLightMode] = useState(() => {
-    const storedTheme = window.localStorage.getItem('taskflow-theme')
-    return storedTheme === 'light'
-  })
-
   useEffect(() => {
-    document.documentElement.dataset.theme = isLightMode ? 'light' : 'dark'
-    window.localStorage.setItem('taskflow-theme', isLightMode ? 'light' : 'dark')
-  }, [isLightMode])
-
-  const handleToggleTheme = () => {
-    setIsLightMode((current) => !current)
-  }
+    document.documentElement.dataset.theme = 'light'
+    window.localStorage.setItem('worklane-theme', 'light')
+  }, [])
 
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/dashboard" replace />} />
-      <Route
-        path="/login"
-        element={
-          <LoginPage
-            highlights={loginHighlights}
-            isLightMode={isLightMode}
-            onToggleTheme={handleToggleTheme}
-          />
-        }
-      />
+      <Route path="/login" element={<LoginPage highlights={loginHighlights} />} />
       <Route
         path="/dashboard"
         element={
@@ -89,8 +60,6 @@ export default function App() {
             topbarLabel="Control Room"
             title="Dashboard Overview"
             badge="12 Mar 2026 - This Week"
-            isLightMode={isLightMode}
-            onToggleTheme={handleToggleTheme}
           >
             <DashboardPage
               metrics={dashboardMetrics}
@@ -112,8 +81,6 @@ export default function App() {
             title="Projects"
             badge="Q1 Delivery Window"
             actionLabel="+ New Project"
-            isLightMode={isLightMode}
-            onToggleTheme={handleToggleTheme}
           >
             <ProjectsPage
               metrics={projectMetrics}
@@ -134,8 +101,6 @@ export default function App() {
             title="Tasks"
             badge="Sprint 12 Board"
             actionLabel="+ Create Task"
-            isLightMode={isLightMode}
-            onToggleTheme={handleToggleTheme}
           >
             <TasksPage metrics={taskMetrics} columns={taskBoard} />
           </AppLayout>
@@ -150,8 +115,6 @@ export default function App() {
             title="Users"
             badge="All Roles"
             actionLabel="+ Invite User"
-            isLightMode={isLightMode}
-            onToggleTheme={handleToggleTheme}
           >
             <UsersPage
               metrics={userMetrics}

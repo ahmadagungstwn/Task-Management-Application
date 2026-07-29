@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs */
 import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { gsap } from 'gsap'
 import './TextType.css'
@@ -35,8 +36,9 @@ export default function TextType({
   const cursorRef = useRef(null)
   const containerRef = useRef(null)
 
-  const resolvedVariableSpeed =
-    variableSpeed ?? (variableSpeedEnabled ? { min: variableSpeedMin, max: variableSpeedMax } : null)
+  const resolvedVariableSpeed = useMemo(() => {
+    return variableSpeed ?? (variableSpeedEnabled ? { min: variableSpeedMin, max: variableSpeedMax } : null)
+  }, [variableSpeed, variableSpeedEnabled, variableSpeedMin, variableSpeedMax])
 
   const sourceText = texts ?? text
   const textArray = useMemo(() => (Array.isArray(sourceText) ? sourceText : [sourceText]), [sourceText])

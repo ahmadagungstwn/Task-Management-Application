@@ -1,4 +1,4 @@
-import TextType from '../components/TextType'
+import { useState } from 'react'
 
 function getPriorityAccent(priority) {
   if (priority === 'High') return 'rose'
@@ -32,32 +32,26 @@ export function DashboardPage({
   deadlines,
   teamLoad,
 }) {
+  const [taskSearch, setTaskSearch] = useState('')
+
+  const filteredRecentTasks = recentTasks.filter(
+    (t) =>
+      t.task.toLowerCase().includes(taskSearch.toLowerCase()) ||
+      t.owner.toLowerCase().includes(taskSearch.toLowerCase())
+  )
+
   return (
     <div className="page-stack">
       <section className="hero-grid section-reveal">
         <article className="hero-panel hero-panel--wide">
           <div className="hero-badges">
-            <span className="pill pill-teal">Live Overview</span>
+            <span className="pill pill-teal">Sprint Control</span>
             <span className="pill pill-amber">3 teams active</span>
           </div>
-          <TextType
-            as="h3"
-            className="hero-typing"
-            text={[
-              'Track projects, team load, and task progress in one place.',
-              'See deadlines, ownership, and momentum at a glance.',
-            ]}
-            typingSpeed={75}
-            pauseDuration={1500}
-            deletingSpeed={50}
-            showCursor
-            cursorCharacter="_"
-            variableSpeedEnabled={false}
-            cursorBlinkDuration={0.5}
-          />
+          <h3>Track projects, team load, and task progress in one place.</h3>
           <p>
             This week is trending ahead of schedule, but review bandwidth and two release
-            deadlines still need attention.
+            deadlines still need team attention.
           </p>
           <div className="hero-footer">
             <div>
@@ -72,7 +66,7 @@ export function DashboardPage({
           <div className="panel-header">
             <div>
               <span>Release Risk</span>
-              <h4>Medium</h4>
+              <h4>Medium Risk</h4>
             </div>
             <span className="pill pill-rose">2 blockers</span>
           </div>
@@ -87,9 +81,8 @@ export function DashboardPage({
             </div>
           </div>
 
-          <p className="muted-copy">
-            Frontend polish is complete, while API migration and QA review remain the highest-
-            impact dependencies.
+          <p className="muted-copy" style={{ fontSize: '0.8rem', color: 'var(--text-tertiary)' }}>
+            Frontend polish is complete, while API migration and QA review remain the highest-impact dependencies.
           </p>
         </article>
       </section>
@@ -113,7 +106,7 @@ export function DashboardPage({
 
             <div className="progress-block">
               <div className="progress-meta">
-                <span>Sprint pipeline</span>
+                <span>Sprint pipeline completion</span>
                 <strong>100%</strong>
               </div>
               <div className="stacked-track">
@@ -122,6 +115,7 @@ export function DashboardPage({
                     key={item.label}
                     className={`stacked-segment accent-${item.accent}`}
                     style={{ width: `${item.percent}%` }}
+                    title={`${item.label}: ${item.value}`}
                   />
                 ))}
               </div>
@@ -151,7 +145,20 @@ export function DashboardPage({
                 <span>Recent Tasks</span>
                 <h4>Work moving this week</h4>
               </div>
-              <span className="pill pill-dark">Updated 18 min ago</span>
+              <input
+                type="text"
+                placeholder="Search recent tasks..."
+                value={taskSearch}
+                onChange={(e) => setTaskSearch(e.target.value)}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-surface-elevated)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.8rem',
+                }}
+              />
             </div>
 
             <div className="table-head">
@@ -163,19 +170,25 @@ export function DashboardPage({
             </div>
 
             <div className="table-body">
-              {recentTasks.map((task) => (
-                <div key={task.task} className="table-row">
-                  <span>{task.task}</span>
-                  <span>{task.owner}</span>
-                  <span className={`table-badge accent-${getPriorityAccent(task.priority)}`}>
-                    {task.priority}
-                  </span>
-                  <span className={`table-badge accent-${getTaskStatusAccent(task.status)}`}>
-                    {task.status}
-                  </span>
-                  <span>{task.due}</span>
+              {filteredRecentTasks.length > 0 ? (
+                filteredRecentTasks.map((task) => (
+                  <div key={task.task} className="table-row">
+                    <strong>{task.task}</strong>
+                    <span>{task.owner}</span>
+                    <span className={`table-badge pill-${getPriorityAccent(task.priority)}`}>
+                      {task.priority}
+                    </span>
+                    <span className={`table-badge pill-${getTaskStatusAccent(task.status)}`}>
+                      {task.status}
+                    </span>
+                    <span style={{ color: 'var(--text-tertiary)' }}>{task.due}</span>
+                  </div>
+                ))
+              ) : (
+                <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
+                  No tasks matching &quot;{taskSearch}&quot;
                 </div>
-              ))}
+              )}
             </div>
           </article>
         </div>
@@ -222,8 +235,12 @@ export function DashboardPage({
             </div>
             <div className="deadline-row">
               {deadlines.map((item) => (
-                <div key={item.title}>
-                  <strong>{item.title}</strong>
+                <div key={item.title} className="milestone-item">
+                  <div className={`milestone-dot accent-${item.accent}`} />
+                  <div className="milestone-copy">
+                    <strong>{item.title}</strong>
+                    <span className="milestone-meta">Due window</span>
+                  </div>
                   <span className={`status-text accent-${item.accent}`}>{item.when}</span>
                 </div>
               ))}

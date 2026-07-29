@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 function getWorkloadAccent(workload) {
   const numericLoad = Number.parseInt(workload, 10)
 
@@ -16,16 +18,28 @@ function getUserStatusAccent(status) {
 }
 
 export function UsersPage({ metrics, users, roleMix, topLoad }) {
+  const [userSearch, setUserSearch] = useState('')
+
+  const filteredUsers = users.filter(
+    (u) =>
+      u.name.toLowerCase().includes(userSearch.toLowerCase()) ||
+      u.role.toLowerCase().includes(userSearch.toLowerCase()) ||
+      u.focus.toLowerCase().includes(userSearch.toLowerCase())
+  )
+
   return (
     <div className="page-stack">
       <section className="hero-grid section-reveal">
         <article className="hero-panel hero-panel--wide">
-          <span className="pill pill-cyan">People Ops</span>
+          <span className="pill pill-cyan">People Operations</span>
           <h3>See team capacity, role coverage, and who is carrying the heaviest load.</h3>
+          <p>
+            Balance sprint workloads, track available bandwidth, and ensure developers and designers are not over-committed.
+          </p>
           <div className="hero-footer">
             <div>
-              <span>Available</span>
-              <strong>5 members can take new work</strong>
+              <span>Available Bandwidth</span>
+              <strong>5 team members can take new sprint tasks</strong>
             </div>
             <div className="hero-kicker">18</div>
           </div>
@@ -66,9 +80,22 @@ export function UsersPage({ metrics, users, roleMix, topLoad }) {
             <div className="panel-header">
               <div>
                 <span>Directory</span>
-                <h4>Team roster</h4>
+                <h4>Team Roster</h4>
               </div>
-              <span className="pill pill-dark">Last sync 12 min ago</span>
+              <input
+                type="text"
+                placeholder="Search team roster..."
+                value={userSearch}
+                onChange={(e) => setUserSearch(e.target.value)}
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: 'var(--radius-sm)',
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-surface-elevated)',
+                  color: 'var(--text-primary)',
+                  fontSize: '0.8rem',
+                }}
+              />
             </div>
 
             <div className="table-head table-head--users">
@@ -80,19 +107,36 @@ export function UsersPage({ metrics, users, roleMix, topLoad }) {
             </div>
 
             <div className="table-body">
-              {users.map((user) => (
-                <div key={user.name} className="table-row table-row--users">
-                  <span>{user.name}</span>
-                  <span>{user.role}</span>
-                  <span>{user.focus}</span>
-                  <span className={`table-badge table-badge--progress accent-${getWorkloadAccent(user.workload)}`}>
-                    {user.workload}
-                  </span>
-                  <span className={`table-badge accent-${getUserStatusAccent(user.status)}`}>
-                    {user.status}
-                  </span>
+              {filteredUsers.length > 0 ? (
+                filteredUsers.map((user) => (
+                  <div key={user.name} className="table-row table-row--users">
+                    <strong style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <span className="profile-avatar" style={{ width: '28px', height: '28px', fontSize: '0.7rem' }}>
+                        {user.name.split(' ').map((n) => n[0]).join('')}
+                      </span>
+                      {user.name}
+                    </strong>
+                    <span>{user.role}</span>
+                    <span style={{ color: 'var(--text-secondary)' }}>{user.focus}</span>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                      <div className="progress-track progress-track--thin" style={{ width: '60px' }}>
+                        <div
+                          className={`progress-fill accent-${getWorkloadAccent(user.workload)}`}
+                          style={{ width: user.workload }}
+                        />
+                      </div>
+                      <span style={{ fontSize: '0.75rem', fontWeight: 600 }}>{user.workload}</span>
+                    </div>
+                    <span className={`table-badge pill-${getUserStatusAccent(user.status)}`}>
+                      {user.status}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div style={{ padding: '24px', textAlign: 'center', color: 'var(--text-tertiary)' }}>
+                  No team members matching &quot;{userSearch}&quot;
                 </div>
-              ))}
+              )}
             </div>
           </article>
         </div>
